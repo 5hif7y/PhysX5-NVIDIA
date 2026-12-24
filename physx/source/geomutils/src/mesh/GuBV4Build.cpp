@@ -519,6 +519,9 @@ static void setEmpty(CenterExtents& box)
 }
 
 #define PX_INVALID_U64	0xffffffffffffffff
+// 5hif7y fork: mData64 is a size_t, so on x86 its "invalid" value is 0xffffffff, not PX_INVALID_U64.
+// Comparing it against the 64-bit constant would never match there.
+#define PX_INVALID_BVDATA	size_t(-1)
 
 // Data:
 // 1 bit for leaf/no leaf
@@ -547,7 +550,7 @@ struct BVData : public physx::PxUserAllocated
 };
 //#pragma pack()
 
-BVData::BVData() : mData64(PX_INVALID_U64)
+BVData::BVData() : mData64(PX_INVALID_BVDATA)
 {
 	setEmpty(mAABB);
 #ifdef GU_BV4_PRECOMPUTED_NODE_SORT
@@ -571,7 +574,7 @@ struct BV4Node : public physx::PxUserAllocated
 		PxU32 Nb=0;
 		for(PxU32 i=0;i<4;i++)
 		{
-			if(mBVData[i].mData64!=PX_INVALID_U64)
+			if(mBVData[i].mData64!=PX_INVALID_BVDATA)
 				Nb++;
 		}
 		return Nb;
@@ -675,7 +678,7 @@ static void setPrimitive(const BV4_AABBTree& source, BV4Node* node4, PxU32 i, co
 	const PxU64 primitiveIndex = (offset<<4)|(nbPrims&15);
 
 	setupBounds(node4, i, node, epsilon);
-	node4->mBVData[i].mData64 = (primitiveIndex<<1)|1;
+	node4->mBVData[i].mData64 = size_t((primitiveIndex<<1)|1);
 }
 
 #ifdef GU_BV4_FILL_GAPS
@@ -728,7 +731,7 @@ static bool splitPrimitives(const BV4BuildParams& params, BV4Node* node4, PxU32 
 			if(params.mEpsilon!=0.0f)
 				node4->mBVData[i+ii].mAABB.mExtents += PxVec3(params.mEpsilon);
 
-		node4->mBVData[i+ii].mData64 = (primitiveIndex<<1)|1;
+		node4->mBVData[i+ii].mData64 = size_t((primitiveIndex<<1)|1);
 
 		offset += currentNb;
 	}
@@ -1074,7 +1077,7 @@ static void computeMaxValues(const BV4Node* current, PxVec3& CMax, PxVec3& EMax)
 {
 	for(PxU32 i=0; i<4; i++)
 	{
-		if(current->mBVData[i].mData64 != PX_INVALID_U64)
+		if(current->mBVData[i].mData64 != PX_INVALID_BVDATA)
 		{
 			const CenterExtents& Box = current->mBVData[i].mAABB;
 #ifdef GU_BV4_USE_SLABS
@@ -1282,7 +1285,7 @@ static bool flattenQ(const flattenQParams& params, BVDataPackedQ* const dest, co
 	BVDataPackedQ* data = dest + box_id;
 	for(PxU32 i=0; i<4; i++)
 	{
-		if(current->mBVData[i].mData64 != PX_INVALID_U64 && !current->isLeaf(i))
+		if(current->mBVData[i].mData64 != PX_INVALID_BVDATA && !current->isLeaf(i))
 		{
 			if(!processNode(data, current, NextIDs, ChildNodes, i, current_id, NbToGo))
 				return false;
@@ -1295,7 +1298,7 @@ static bool flattenQ(const flattenQParams& params, BVDataPackedQ* const dest, co
 #endif
 		}
 #ifdef GU_BV4_USE_SLABS
-		if (current->mBVData[i].mData64 == PX_INVALID_U64)
+		if (current->mBVData[i].mData64 == PX_INVALID_BVDATA)
 		{
 			data[i].mAABB.mData[0].mExtents = 0;
 			data[i].mAABB.mData[1].mExtents = 0;
@@ -1354,7 +1357,7 @@ static bool flattenNQ(BVDataPackedNQ* const dest, const PxU64 box_id, PxU64& cur
 	BVDataPackedNQ* data = dest + box_id;
 	for(PxU32 i=0; i<4; i++)
 	{
-		if(current->mBVData[i].mData64 != PX_INVALID_U64 && !current->isLeaf(i))
+		if(current->mBVData[i].mData64 != PX_INVALID_BVDATA && !current->isLeaf(i))
 		{
 			if(!processNode(data, current, NextIDs, ChildNodes, i, current_id, NbToGo))
 				return false;
@@ -1367,7 +1370,7 @@ static bool flattenNQ(BVDataPackedNQ* const dest, const PxU64 box_id, PxU64& cur
 #endif
 		}
 #ifdef GU_BV4_USE_SLABS
-		if (current->mBVData[i].mData64 == PX_INVALID_U64)
+		if (current->mBVData[i].mData64 == PX_INVALID_BVDATA)
 		{
 			data[i].mAABB.mCenter = PxVec3(0.0f);
 			data[i].mAABB.mExtents = PxVec3(0.0f);

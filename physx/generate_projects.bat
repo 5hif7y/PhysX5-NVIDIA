@@ -51,6 +51,12 @@ for /f "usebackq tokens=*" %%i in (`"%PM_vswhere_PATH%\VsWhere.exe  -version [17
   set "VS170COMNTOOLS=%%i\Common7\Tools\"
 )
 
+for /f "usebackq tokens=*" %%i in (`"%PM_vswhere_PATH%\VsWhere.exe  -version [18.0,19.0) -latest -property installationPath"`) do (
+	set "Install2026Dir=%%i"
+	set "VS180PATH=%%i"
+  set "VS180COMNTOOLS=%%i\Common7\Tools\"
+)
+
 if exist "%Install2017Dir%\VC\Auxiliary\Build\Microsoft.VCToolsVersion.default.txt" (
   pushd "%Install2017Dir%\VC\Auxiliary\Build\"
   set /p Version=<Microsoft.VCToolsVersion.default.txt

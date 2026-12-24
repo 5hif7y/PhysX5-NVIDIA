@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 5hif7y/PhysX5-NVIDIA fork: x86 (32-bit) Windows, CPU only. Upstream removed 32-bit presets in 5.2.0. -->
+<preset name="vc18win32-cpu-only" comment="VC18 Win32 (x86) PhysX general settings (cpu only)">
+  <platform targetPlatform="win32" compiler="vc18" />
+  <CMakeSwitches>
+    <cmakeSwitch name="PX_BUILDSNIPPETS" value="False" comment="Snippets need freeglut, which packman only ships for win64" />
+    <cmakeSwitch name="PX_BUILDPVDRUNTIME" value="False" comment="The OmniPVD runtime is x64 only" />
+    <cmakeSwitch name="PX_GENERATE_STATIC_LIBRARIES" value="False" comment="Generate static libraries" />
+    <cmakeSwitch name="PX_CMAKE_SUPPRESS_REGENERATION" value="True" comment="Disable zero_check projects" />
+    <cmakeSwitch name="PX_GENERATE_GPU_PROJECTS" value="False" comment="CPU-only preset: no CUDA/GPU (there is no 32-bit GPU runtime)" />
+    <cmakeSwitch name="NV_USE_STATIC_WINCRT" value="False" comment="False=/MD (dynamic CRT, when building into own application), True=/MT (static CRT)" />
+    <cmakeSwitch name="NV_USE_DEBUG_WINCRT" value="True" comment="True=/MDd or /MTd (debug runtime in debug builds)" />
+    <cmakeSwitch name="PX_FLOAT_POINT_PRECISE_MATH" value="False" comment="Float point precise math" />
+  </CMakeSwitches>
+  <CMakeParams>
+    <cmakeParam name="CMAKE_INSTALL_PREFIX" value="install/vc18win32-cpu-only/PhysX" comment="Install path relative to PhysX SDK root" />
+  </CMakeParams>
+</preset>

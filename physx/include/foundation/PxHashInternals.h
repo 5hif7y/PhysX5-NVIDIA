@@ -377,7 +377,11 @@ class PxHashBase : private PxAllocator
 			if(!newBufferByteSize)
 				return false;
 
-			newBuffer = reinterpret_cast<uint8_t*>(PxAllocator::allocate(newBufferByteSize, PX_FL));
+#if PX_X86	// 5hif7y fork: on x86 the 64-bit size must fit in size_t before it reaches the allocator
+			if(newBufferByteSize > uint64_t(size_t(-1)))
+				return false;
+#endif
+			newBuffer = reinterpret_cast<uint8_t*>(PxAllocator::allocate(size_t(newBufferByteSize), PX_FL));
 			if(!newBuffer)
 				return false;
 

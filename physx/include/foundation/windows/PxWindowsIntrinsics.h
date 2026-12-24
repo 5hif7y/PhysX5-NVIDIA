@@ -67,7 +67,18 @@ PX_FORCE_INLINE uint32_t PxHighestSetBitUnsafe(uint64_t v)
 {
 	unsigned long retval;
 #ifndef PX_GENERATE_META_DATA
+#if PX_X86	// 5hif7y fork: _BitScanReverse64 does not exist on x86; scan the two 32-bit halves
+	const uint32_t hi = uint32_t(v >> 32);
+	if(hi)
+	{
+		_BitScanReverse(&retval, hi);
+		retval += 32;
+	}
+	else
+		_BitScanReverse(&retval, uint32_t(v));
+#else
 	_BitScanReverse64(&retval, v);
+#endif
 #endif
 	return retval;
 }
@@ -89,7 +100,18 @@ PX_FORCE_INLINE uint32_t PxLowestSetBitUnsafe(uint64_t v)
 {
 	unsigned long retval;
 #ifndef PX_GENERATE_META_DATA
+#if PX_X86	// 5hif7y fork: _BitScanForward64 does not exist on x86; scan the two 32-bit halves
+	const uint32_t lo = uint32_t(v);
+	if(lo)
+		_BitScanForward(&retval, lo);
+	else
+	{
+		_BitScanForward(&retval, uint32_t(v >> 32));
+		retval += 32;
+	}
+#else
 	_BitScanForward64(&retval, v);
+#endif
 #endif
 	return retval;
 }

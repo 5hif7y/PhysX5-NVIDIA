@@ -30,7 +30,8 @@ SET(PHYSX_COMMON_FLAGS_RELEASE "/O2 ${WINCRT_NDEBUG} /Zi")
 IF(CMAKE_CL_64)
 	SET(PHYSX_CXX_FLAGS "${PHYSX_COMMON_FLAGS} /GR-" CACHE INTERNAL "PhysX CXX")
 ELSE()
-	SET(PHYSX_CXX_FLAGS "/arch:SSE2 ${PHYSX_COMMON_FLAGS} /GR-" CACHE INTERNAL "PhysX CXX")
+	# 5hif7y fork, x86: /wd4324 /wd4244 /wd4309 (truncation of the 64-bit stream/buffer sizes to the 32-bit size_t; see X86.md) -- on 32-bit MSVC the 16-byte alignas() pads several structs, and /WX makes that warning fatal
+	SET(PHYSX_CXX_FLAGS "/arch:SSE2 ${PHYSX_COMMON_FLAGS} /GR- /wd4324 /wd4244 /wd4309" CACHE INTERNAL "PhysX CXX")
 ENDIF()
 
 # C Flags
